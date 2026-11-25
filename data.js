@@ -55,7 +55,25 @@ window.STUDY_DATA = [
     category: "외국어",
     description: "단원별 핵심 어휘·숙어, 주요 문법 구문 및 본문 독해 문제풀이",
     concepts: [],
-    questions: []
+    questions: [],
+    pdfs: {
+      concept: [
+        { title: "7. Be a Smart Shopper - 본문분석", file: "pdfs/english/u7-text.pdf" },
+        { title: "8. Explore the Night Sky - 본문분석", file: "pdfs/english/u8-text.pdf" }
+      ],
+      quiz: [
+        { title: "7. 본문 N제 (1~25번)", file: "pdfs/english/u7-n1.pdf" },
+        { title: "7. 본문 N제 (26~50번)", file: "pdfs/english/u7-n2.pdf" },
+        { title: "7. 최다빈출 공략 (25문제)", file: "pdfs/english/u7-freq.pdf" },
+        { title: "7. 최다오답 공략 (20문제)", file: "pdfs/english/u7-wrong.pdf" },
+        { title: "7. 최상위 공략 (15문제)", file: "pdfs/english/u7-top.pdf" },
+        { title: "8. 본문 N제 (1~25번)", file: "pdfs/english/u8-n1.pdf" },
+        { title: "8. 본문 N제 (26~50번)", file: "pdfs/english/u8-n2.pdf" },
+        { title: "8. 최다빈출 공략 (25문제)", file: "pdfs/english/u8-freq.pdf" },
+        { title: "8. 최다오답 공략 (20문제)", file: "pdfs/english/u8-wrong.pdf" },
+        { title: "8. 최상위 공략 (15문제)", file: "pdfs/english/u8-top.pdf" }
+      ]
+    }
   },
   {
     id: "history",

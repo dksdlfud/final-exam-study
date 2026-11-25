@@ -7,7 +7,8 @@
     searchQuery: "",
     previewSample: false,
     completedConcepts: {},
-    selectedAnswers: {}
+    selectedAnswers: {},
+    pdfIndex: {}
   };
 
   // DOM Elements
@@ -305,6 +306,26 @@
   function renderContent() {
     const subject = getActiveSubject();
     const rawItems = getActiveItems(subject);
+
+    const pdfList = !state.previewSample && subject.pdfs && subject.pdfs[state.activeMode];
+    if (pdfList && pdfList.length) {
+      const key = subject.id + state.activeMode;
+      const idx = Math.min(state.pdfIndex[key] || 0, pdfList.length - 1);
+      summaryStatsEl.innerHTML = `<span class="stat-item">원본 자료 <strong>${pdfList.length}</strong>개</span>`;
+      contentPanelEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+          ${pdfList.map((p, i) => `<button type="button" data-pdf="${i}" style="padding:6px 10px;border-radius:8px;border:1px solid #888;cursor:pointer;${i === idx ? "font-weight:700;background:#4f6df5;color:#fff" : "background:transparent;color:inherit"}">${p.title}</button>`).join("")}
+        </div>
+        <iframe src="${encodeURI(pdfList[idx].file)}" title="${pdfList[idx].title}" style="width:100%;height:85vh;border:1px solid #888;border-radius:8px;background:#fff"></iframe>
+        <p><a href="${encodeURI(pdfList[idx].file)}" target="_blank">새 창에서 열기</a></p>`;
+      contentPanelEl.querySelectorAll("[data-pdf]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.pdfIndex[key] = Number(b.dataset.pdf);
+          renderContent();
+        })
+      );
+      return;
+    }
 
     const query = state.searchQuery.trim().toLowerCase();
     const filtered = query
