@@ -1,20 +1,20 @@
-<!DOCTYPE html>
-<html lang="ko" data-theme="light" data-subject="korean">
+﻿<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-subject="english">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>기말고사 학습 노트 | 과목별 핵심 개념 & 실전 문제풀이</title>
+  <title>기말고사 학습 노트 | 과목별 핵심 개념 &amp; 실전 문제풀이</title>
   <meta
     name="description"
     content="국어, 수학, 도덕, 영어, 역사, 과학, 기술·가정 기말고사 대비 과목별 핵심 개념 정리와 실전 문제풀이 학습 웹 페이지입니다."
   />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    as="style"
-    crossorigin
-    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
   />
-  <link rel="stylesheet" href="./index.css" />
+  <link rel="stylesheet" href="./index.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -67,10 +67,10 @@
     <section class="subject-toolbar" aria-label="선택된 과목 정보 및 학습 모드 전환">
       <div class="subject-heading-group">
         <div class="subject-meta-row">
-          <span id="active-subject-tag" class="subject-tag">언어·문학</span>
+          <span id="active-subject-tag" class="subject-tag">외국어</span>
           <span id="active-subject-desc" class="subject-status-text"></span>
         </div>
-        <h2 id="active-subject-title" class="subject-title">국어</h2>
+        <h2 id="active-subject-title" class="subject-title">영어</h2>
       </div>
 
       <div class="mode-switcher" role="tablist" aria-label="학습 유형 선택">
@@ -132,7 +132,8 @@
     </div>
   </footer>
 
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data.js?v=3"></script>
+  <script src="./english-quiz.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
