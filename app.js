@@ -3,7 +3,6 @@
 
   const CONCEPT_STORE_KEY = "study-concept-done-v1";
   const EXAM_RECORDS_KEY = "study-exam-records-v1";
-  const THEME_KEY = "study-theme-v1";
 
   function loadJson(key, fallback) {
     try {
@@ -18,12 +17,6 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (e) {}
-  }
-
-  // Sync saved theme
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme === "dark" || savedTheme === "light") {
-    document.documentElement.setAttribute("data-theme", savedTheme);
   }
 
   function getQuizSets(subject) {
@@ -78,7 +71,6 @@
   const searchInputEl = document.getElementById("content-search-input");
   const summaryStatsEl = document.getElementById("content-summary-stats");
   const contentPanelEl = document.getElementById("study-content-panel");
-  const themeToggleBtn = document.getElementById("btn-theme-toggle");
 
   function getActiveSubject() {
     return subjects.find((s) => s.id === state.activeSubjectId) || subjects[0];
@@ -170,7 +162,8 @@
       const isDone = Boolean(state.completedConcepts[itemKey]);
 
       const card = document.createElement("article");
-      card.className = "concept-card";
+      card.className = "concept-card anim-card";
+      card.style.setProperty("--i", Math.min(idx, 10));
 
       const pointsHtml = (item.points || [])
         .map((pt) => `<li>${pt}</li>`)
@@ -241,11 +234,13 @@
       u.sets.push(s);
     });
 
-    const html = `
+      const html = `
       <div class="exam-launcher">
-        ${units
-          .map(
-            (u) => `
+        ${(() => {
+          let cardIdx = 0;
+          return units
+            .map(
+              (u) => `
           <section class="exam-unit-section">
             <h3 class="exam-unit-title">${u.unit}</h3>
             <div class="exam-set-grid">
@@ -258,23 +253,28 @@
                   const href = `./exam.html?subject=${encodeURIComponent(
                     subject.id
                   )}&set=${encodeURIComponent(s.id)}`;
+                  const ci = Math.min(cardIdx++, 10);
                   return `
-                    <article class="exam-set-card">
+                    <article class="exam-set-card anim-card" style="--i:${ci}">
                       <div class="exam-set-top">
                         <div class="exam-set-name">${s.title}</div>
                         <span class="exam-set-count">${s.questions.length}문항</span>
                       </div>
                       <div class="exam-set-bottom">
                         <span class="exam-set-record${rec ? " has-score" : ""}">${recText}</span>
-                        <a href="${href}" class="pill-btn pill-btn-primary">${rec ? "다시 응시" : "시험 시작"}</a>
+                        <div class="exam-set-btns">
+                          <a href="${href}&view=sheet" class="pill-btn">시험지</a>
+                          <a href="${href}" class="pill-btn pill-btn-primary">${rec ? "다시 응시" : "시험 시작"}</a>
+                        </div>
                       </div>
                     </article>`;
                 })
                 .join("")}
             </div>
           </section>`
-          )
-          .join("")}
+            )
+            .join("");
+        })()}
       </div>`;
 
     contentPanelEl.innerHTML = html;
@@ -368,13 +368,19 @@
     renderContent();
   });
 
-  themeToggleBtn.addEventListener("click", () => {
-    const next =
-      document.documentElement.getAttribute("data-theme") === "dark"
-        ? "light"
-        : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(THEME_KEY, next);
+  // Material Ripple Feedback
+  document.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest(".pill-btn, .subject-tab, .mode-btn, .check-btn");
+    if (!target || target.disabled) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.4;
+    const span = document.createElement("span");
+    span.className = "m3-ripple";
+    span.style.width = span.style.height = `${size}px`;
+    span.style.left = `${e.clientX - rect.left - size / 2}px`;
+    span.style.top = `${e.clientY - rect.top - size / 2}px`;
+    target.appendChild(span);
+    span.addEventListener("animationend", () => span.remove(), { once: true });
   });
 
   window.addEventListener("hashchange", () => {
