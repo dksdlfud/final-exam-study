@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>실전 시험 | 기말고사 학습 노트</title>
+  <link
+    rel="stylesheet"
+    as="style"
+    crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+  />
+  <link rel="stylesheet" href="./index.css?v=4" />
+</head>
+<body>
+  <header class="exam-header">
+    <div class="exam-header-inner">
+      <div class="exam-left">
+        <a id="exam-back-link" href="./index.html#english/quiz" class="exam-back-btn">← 목록</a>
+        <h1 id="exam-title" class="exam-title">시험</h1>
+      </div>
+
+      <div class="exam-right">
+        <div id="timer-pill" class="timer-pill" aria-label="시험 타이머">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 1.5" />
+            <path d="M9 2h6" />
+          </svg>
+          <span id="timer-value" class="timer-value">00:00</span>
+          <select id="timer-mode" class="timer-mode-select" aria-label="타이머 방식">
+            <option value="up">경과</option>
+            <option value="15">15분</option>
+            <option value="25">25분</option>
+            <option value="45">45분</option>
+          </select>
+          <button type="button" id="btn-timer-toggle" class="timer-icon-btn" title="일시정지 / 재개" aria-label="일시정지 또는 재개">❚❚</button>
+        </div>
+
+        <button type="button" id="btn-exam-submit" class="pill-btn pill-btn-primary">제출하기</button>
+
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          class="icon-btn"
+          aria-label="다크 모드 전환"
+          title="테마 전환"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="exam-main" class="exam-main"></main>
+
+  <script src="./data.js?v=4"></script>
+  <script src="./english-quiz.js?v=4"></script>
+  <script src="./exam.js?v=4"></script>
+</body>
+</html>
