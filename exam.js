@@ -79,6 +79,8 @@
     navDir: "fade", // 'next' | 'prev' | 'fade' | 'none'
     justSubmitted: false,
     answers: {}, // idx -> number[]
+    essayAnswers: {}, // idx -> string
+    essayGrades: {}, // idx -> boolean (true=O, false=X)
     submitted: false,
     wrongOnly: false,
     // Timer
@@ -108,8 +110,19 @@
     return `${m}:${r}`;
   }
 
+  function isAnswered(qIdx) {
+    const q = questions[qIdx];
+    if (q.essay || !(q.choices && q.choices.length)) {
+      return Boolean((state.essayAnswers[qIdx] || "").trim()) || getStrokes(getInkKey(qIdx)).length > 0;
+    }
+    return (state.answers[qIdx] || []).length > 0;
+  }
+
   function isCorrect(qIdx) {
     const q = questions[qIdx];
+    if (q.essay || !(q.choices && q.choices.length)) {
+      return state.essayGrades[qIdx] !== false;
+    }
     const picked = (state.answers[qIdx] || []).slice().sort((a, b) => a - b);
     const ans = (q.answer || []).slice().sort((a, b) => a - b);
     if (!ans.length) return true;
@@ -465,11 +478,29 @@
   }
 
   /* ---------- Submit & Grading ---------- */
+  function saveExamRecord() {
+    let okCount = 0;
+    questions.forEach((_, i) => {
+      if (isCorrect(i)) okCount++;
+    });
+    const records = loadJson(EXAM_RECORDS_KEY, {});
+    const recKey = `${subjectId}/${activeSet.id}`;
+    const prev = records[recKey];
+    const score = Math.round((okCount / questions.length) * 100);
+    records[recKey] = {
+      ok: okCount,
+      total: questions.length,
+      score,
+      bestScore: prev ? Math.max(prev.bestScore || 0, score) : score,
+      elapsed: state.elapsed,
+      updatedAt: Date.now()
+    };
+    saveJson(EXAM_RECORDS_KEY, records);
+  }
+
   function submitExam(autoByTime) {
     if (state.submitted) return;
-    const answeredCount = Object.keys(state.answers).filter(
-      (k) => (state.answers[k] || []).length > 0
-    ).length;
+    const answeredCount = questions.filter((_, i) => isAnswered(i)).length;
     if (!autoByTime && answeredCount < questions.length) {
       const left = questions.length - answeredCount;
       if (!confirm(`아직 풀지 않은 문제가 ${left}개 있습니다. 지금 제출할까요?`)) {
@@ -485,25 +516,7 @@
     timerToggleBtn.disabled = true;
     submitBtn.style.display = "none";
 
-    let okCount = 0;
-    questions.forEach((_, i) => {
-      if (isCorrect(i)) okCount++;
-    });
-
-    const records = loadJson(EXAM_RECORDS_KEY, {});
-    const recKey = `${subjectId}/${activeSet.id}`;
-    const prev = records[recKey];
-    const score = Math.round((okCount / questions.length) * 100);
-    records[recKey] = {
-      ok: okCount,
-      total: questions.length,
-      score,
-      bestScore: prev ? Math.max(prev.bestScore || 0, score) : score,
-      elapsed: state.elapsed,
-      updatedAt: Date.now()
-    };
-    saveJson(EXAM_RECORDS_KEY, records);
-
+    saveExamRecord();
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -515,6 +528,8 @@
     state.navDir = "fade";
     state.justSubmitted = false;
     state.answers = {};
+    state.essayAnswers = {};
+    state.essayGrades = {};
     state.submitted = false;
     state.wrongOnly = false;
     state.elapsed = 0;
@@ -589,18 +604,54 @@
       })
       .join("");
 
+    const isEssay = Boolean(q.essay || !(q.choices && q.choices.length));
+
+    let interactionHtml = "";
+    if (isEssay) {
+      const val = String(state.essayAnswers[qIdx] || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      interactionHtml = `
+        <div class="exam-essay-wrap">
+          <textarea class="exam-essay-input" data-essay-q="${qIdx}" rows="4" placeholder="답안을 작성해 보세요... (상단 필기 기능도 사용할 수 있습니다)" ${state.submitted ? "readonly" : ""}>${val}</textarea>
+        </div>`;
+    } else {
+      interactionHtml = `<div class="exam-choices${isSymbolOnly ? " is-symbol-row" : ""}">${headerRow}${choicesHtml}</div>`;
+    }
+
     let resultHtml = "";
     if (state.submitted) {
       const ok = isCorrect(qIdx);
-      const ansLabel = q.answer.map((a) => CIRCLED[a]).join(", ");
-      resultHtml = `
-        <div class="exam-result ${ok ? "is-ok" : "is-ng"}">
-          <div class="exam-result-head">
-            <strong>${ok ? "정답" : "오답"}</strong>
-            <span>정답 ${ansLabel}</span>
-          </div>
-          ${q.explanation ? `<div class="exam-expl">${nl2br(q.explanation)}</div>` : ""}
-        </div>`;
+      if (isEssay) {
+        const g = state.essayGrades[qIdx];
+        const ansImgHtml = q.answerImg
+          ? `<figure class="exam-figure exam-ans-figure"><img src="images/${subjectId}/${q.answerImg}" alt="모범 답안 그림" loading="lazy"></figure>`
+          : "";
+        resultHtml = `
+          <div class="exam-result ${g === false ? "is-ng" : "is-ok"}">
+            <div class="exam-result-head">
+              <strong>모범 답안</strong>
+              <div class="essay-self-grade">
+                <button type="button" class="pill-btn essay-grade-btn${g !== false ? " is-ok" : ""}" data-essay-grade="${qIdx}" data-val="1">맞음 O</button>
+                <button type="button" class="pill-btn essay-grade-btn${g === false ? " is-ng" : ""}" data-essay-grade="${qIdx}" data-val="0">틀림 X</button>
+              </div>
+            </div>
+            <div class="exam-essay-model">${nl2br(q.answerText || "")}</div>
+            ${ansImgHtml}
+            ${q.explanation ? `<div class="exam-expl">${nl2br(q.explanation)}</div>` : ""}
+          </div>`;
+      } else {
+        const ansLabel = q.answer.map((a) => CIRCLED[a]).join(", ");
+        resultHtml = `
+          <div class="exam-result ${ok ? "is-ok" : "is-ng"}">
+            <div class="exam-result-head">
+              <strong>${ok ? "정답" : "오답"}</strong>
+              <span>정답 ${ansLabel}</span>
+            </div>
+            ${q.explanation ? `<div class="exam-expl">${nl2br(q.explanation)}</div>` : ""}
+          </div>`;
+      }
     }
 
     const gradeBadge = state.submitted
@@ -611,10 +662,10 @@
       ${q.groupStem ? `<div class="exam-group-stem">${nl2br(q.groupStem)}</div>` : ""}
       <div class="exam-q-head">
         <span class="exam-q-no">${q.no}</span>
-        <div class="exam-stem">${nl2br(q.stem)}${multi ? ' <em class="exam-multi">복수</em>' : ""}${compact ? gradeBadge : ""}</div>
+        <div class="exam-stem">${nl2br(q.stem)}${!isEssay && multi ? ' <em class="exam-multi">복수</em>' : ""}${isEssay ? ' <em class="exam-multi">서술형</em>' : ""}${compact ? gradeBadge : ""}</div>
       </div>
       ${blocks}
-      <div class="exam-choices${isSymbolOnly ? " is-symbol-row" : ""}">${headerRow}${choicesHtml}</div>
+      ${interactionHtml}
       ${resultHtml}
     `;
   }
@@ -648,9 +699,7 @@
       state.idx = visible[0];
     }
 
-    const answeredCount = questions.filter(
-      (_, i) => (state.answers[i] || []).length > 0
-    ).length;
+    const answeredCount = questions.filter((_, i) => isAnswered(i)).length;
 
     const summaryHtml = renderSummaryCard();
 
@@ -705,7 +754,7 @@
         let cls = "";
         if (state.submitted) {
           cls = isCorrect(i) ? " is-ok" : " is-ng";
-        } else if ((state.answers[i] || []).length > 0) {
+        } else if (isAnswered(i)) {
           cls = " is-answered";
         }
         if (i === state.idx) cls += " is-current";
@@ -825,6 +874,29 @@
       })
     );
 
+    mainEl.querySelectorAll("[data-essay-q]").forEach((ta) =>
+      ta.addEventListener("input", () => {
+        const qIdx = Number(ta.dataset.essayQ);
+        state.essayAnswers[qIdx] = ta.value;
+        const navBtn = mainEl.querySelector(`.exam-num[data-q="${qIdx}"]`);
+        if (navBtn && !state.submitted) {
+          navBtn.classList.toggle("is-answered", isAnswered(qIdx));
+        }
+      })
+    );
+
+    mainEl.querySelectorAll("[data-essay-grade]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const qIdx = Number(btn.dataset.essayGrade);
+        state.essayGrades[qIdx] = btn.dataset.val === "1";
+        state.navDir = "none";
+        saveExamRecord();
+        const y = window.scrollY;
+        render();
+        if (state.view === "sheet") window.scrollTo(0, y);
+      })
+    );
+
     mainEl.querySelectorAll("[data-choice]").forEach((b) =>
       b.addEventListener("click", () => {
         if (state.submitted) return;
@@ -853,7 +925,7 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && state.drawMode) {
       e.preventDefault();
       document.getElementById("btn-draw-undo").click();

@@ -1,6 +1,12 @@
 (function () {
   const subjects = window.STUDY_DATA || [];
 
+  // Attach extracted science concept notes if loaded
+  if (Array.isArray(window.SCIENCE_CONCEPTS)) {
+    const sci = subjects.find((s) => s.id === "science");
+    if (sci) sci.concepts = window.SCIENCE_CONCEPTS;
+  }
+
   const CONCEPT_STORE_KEY = "study-concept-done-v1";
   const EXAM_RECORDS_KEY = "study-exam-records-v1";
 
@@ -173,6 +179,15 @@
         .map((kw) => `<span class="keyword-chip">#${kw}</span>`)
         .join("");
 
+      const imagesHtml = (item.images || [])
+        .map(
+          (src) => `
+          <figure class="concept-img-frame">
+            <img src="images/${subject.id}/${src}" alt="${item.title} 요약" loading="lazy" data-zoom-src="images/${subject.id}/${src}" />
+          </figure>`
+        )
+        .join("");
+
       card.innerHTML = `
         <div class="concept-card-header">
           <div>
@@ -184,6 +199,7 @@
           </button>
         </div>
         ${item.summary ? `<p class="concept-summary">${nl2br(item.summary)}</p>` : ""}
+        ${imagesHtml ? `<div class="concept-images">${imagesHtml}</div>` : ""}
         ${pointsHtml ? `<ul class="concept-points">${pointsHtml}</ul>` : ""}
         ${keywordsHtml ? `<div class="keyword-row">${keywordsHtml}</div>` : ""}
       `;
@@ -366,6 +382,19 @@
   searchInputEl.addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
     renderContent();
+  });
+
+  // Image zoom lightbox for concept summary sheets
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest("[data-zoom-src]");
+    if (img) {
+      const overlay = document.createElement("div");
+      overlay.className = "img-lightbox";
+      overlay.innerHTML = `<img src="${img.dataset.zoomSrc}" alt="확대 보기" />`;
+      overlay.addEventListener("click", () => overlay.remove());
+      document.body.appendChild(overlay);
+      return;
+    }
   });
 
   // Material Ripple Feedback

@@ -1686,3 +1686,110 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Concept Summary Images & Lightbox */
+.concept-images {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.concept-img-frame {
+  background-color: #ffffff;
+  border-radius: var(--radius-box);
+  padding: 0.75rem;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.concept-img-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(10, 12, 16, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  cursor: zoom-out;
+  animation: m3FadeSlideUp 0.2s var(--ease-decel);
+}
+
+.img-lightbox img {
+  max-width: min(100%, 980px);
+  max-height: 92vh;
+  background-color: #ffffff;
+  border-radius: var(--radius-box);
+  padding: 0.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Essay (서술형) Question UI */
+.exam-essay-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.exam-essay-input {
+  width: 100%;
+  min-height: 110px;
+  padding: 0.95rem 1.15rem;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  font-family: inherit;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-box);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.18s var(--ease-standard), box-shadow 0.18s var(--ease-standard);
+}
+
+.exam-essay-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.exam-essay-model {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-surface);
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+}
+
+.exam-ans-figure {
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.essay-self-grade {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.essay-grade-btn {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+}
+
+.essay-grade-btn.is-ok {
+  background-color: var(--ok);
+  color: #0e1320;
+}
+
+.essay-grade-btn.is-ng {
+  background-color: var(--ng);
+  color: #ffffff;
+}
